@@ -16,6 +16,8 @@ tells it what to inject.
   device running firmware 0.1.0.
 - [`docs/security-notes.md`](docs/security-notes.md) — derived count of known
   CVEs for the firmware toolchain (ESP-IDF 5.5.2 / ESP32-S3 / NimBLE).
+- [`docs/custom-firmware.md`](docs/custom-firmware.md) — feasibility of custom
+  firmware and the full-flash-dump recovery path back to the vendor image.
 - [`probe/dexopad_probe.py`](probe/dexopad_probe.py) — a small read-first
   Python/Bleak tool: `scan`, `info` (sends nothing to the host), `demo`
   (moves the mouse and types one word), `amwifi` (reads WIFICFG, toggles
