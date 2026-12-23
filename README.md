@@ -14,9 +14,12 @@ tells it what to inject.
 - [`docs/ble-protocol.md`](docs/ble-protocol.md) — the reverse-engineered BLE
   GATT protocol: UUIDs, framing, and every command, confirmed against a real
   device running firmware 0.1.0.
+- [`docs/security-notes.md`](docs/security-notes.md) — derived count of known
+  CVEs for the firmware toolchain (ESP-IDF 5.5.2 / ESP32-S3 / NimBLE).
 - [`probe/dexopad_probe.py`](probe/dexopad_probe.py) — a small read-first
   Python/Bleak tool: `scan`, `info` (sends nothing to the host), `demo`
-  (moves the mouse and types one word).
+  (moves the mouse and types one word), `amwifi` (reads WIFICFG, toggles
+  auto-move).
 - `firmware/` — local only, git-ignored. Vendor firmware binaries are **not**
   redistributed here; see `firmware/NOTES.md` for version metadata.
 
