@@ -1,7 +1,10 @@
-"""DexoPad BLE probe. Usage: dexopad_probe.py scan | info | demo [--chip ID]
+"""DexoPad BLE probe. Usage: dexopad_probe.py scan | info | demo | amwifi [--chip ID]
 
 scan and info send no input to the host. demo moves the mouse in a small
-square and types one word. Never sends TEST (reboots into firmware update).
+square and types one word. amwifi reads WIFICFG (read-only) and toggles the
+auto-move feature on for a few seconds, then off again. Never sends TEST
+(reboots into firmware update) and never sends WIFICFG with a colon (that is
+the write form).
 """
 import argparse, asyncio, hashlib, sys
 from bleak import BleakClient, BleakScanner
@@ -71,10 +74,16 @@ class Dongle:
         finally:
             del self.waiters[prefix]
 
+    async def collect(self, seconds):
+        """Gather unsolicited notifications for a while."""
+        self.other.clear()
+        await asyncio.sleep(seconds)
+        return list(self.other)
+
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["scan", "info", "demo"])
+    ap.add_argument("mode", choices=["scan", "info", "demo", "amwifi"])
     ap.add_argument("--chip", help="device id as shown by scan")
     args = ap.parse_args()
     found = await find()
@@ -102,7 +111,7 @@ async def main():
             await d.send("LED")
             await asyncio.sleep(1)
             print("led:", [t for t in d.other if t.startswith("LED,")])
-        else:
+        elif args.mode == "demo":
             for dx, dy in [(60, 0), (0, 60), (-60, 0), (0, -60)]:
                 await d.send(f"M,{dx},{dy}")
                 await asyncio.sleep(0.3)
@@ -112,6 +121,23 @@ async def main():
                 await asyncio.sleep(0.2)
             await asyncio.sleep(1)
             print("sent: mouse square and the word", word, "- queue:", await d.ask("Q"))
+        elif args.mode == "amwifi":
+            # WIFICFG query (read-only): send the bare word, never "WIFICFG:<...>"
+            # which is the write form. The device isn't on Wi-Fi, so expect a
+            # disconnected status.
+            await d.send("WIFICFG")
+            print("WIFICFG notifications:", await d.collect(1.5) or "(none)")
+            # Auto-move: AM,1 makes the pointer jiggle (hardware anti-sleep).
+            # Always turned back off with AM,0.
+            print("enabling auto-move (AM,1) for 3 s - the pointer may jiggle")
+            try:
+                await d.send("AM,1")
+                got = await d.collect(3.0)
+                print("AM,1 notifications:", [t for t in got if t.startswith("AM")] or got[-3:] or "(none)")
+            finally:
+                await d.send("AM,0")
+                got = await d.collect(1.5)
+                print("AM,0 notifications:", [t for t in got if t.startswith("AM")] or got[-3:] or "(none)")
 
 
 asyncio.run(main())

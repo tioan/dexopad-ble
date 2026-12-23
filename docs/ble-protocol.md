@@ -189,9 +189,12 @@ Found as rodata tokens; semantics inferred from naming and not all verified:
 | `KCLR` | release/clear all held keys (the app does send this on the relay path) |
 | `KRD,<n>` / `KRU,<n>` | key raw down/up, probably by HID usage code rather than by name |
 | `MCD,<n>` / `MCU,<n>` | mouse "click" down/up variant |
-| `AM,1` / `AM,0` | enable/disable auto-move ("hardware anti-sleep" jiggle); reply `RESP:AM,1`/`RESP:AM,0` |
-| `WIFICFG` / `WIFICFG:` | richer Wi-Fi status/config than `WIFIGET`; status carries `STA:`, `RSSI:` and the auth mode (`WPA2_WPA3_PSK`, `OWE`, `EAP`, ...) |
+| `AM,1` / `AM,0` | **verified**: enable/disable auto-move ("hardware anti-sleep"); the device echoes `AM,1` / `AM,0` over direct BLE |
+| `WIFICFG` (bare word) | **verified**: read-only query; reply `WIFICFG:OK,SSID:<softAP ssid>`, e.g. `WIFICFG:OK,SSID:DexoPad_Studio_E7382C7E`. The write form `WIFICFG:<...>` sets config and can answer `ERROR,INVALID_PARAMS`; the rodata also holds `STA:`, `RSSI:` and auth-mode tokens (`WPA2_WPA3_PSK`, `OWE`, `EAP`, ...) that likely appear when connected |
 | `DS:` (reply `RESP:DS:`) | unknown |
+
+Verified on a device running firmware 0.1.0 on 2026-12-23: `AM,1`/`AM,0`
+toggle and echo, and the bare `WIFICFG` query returns the SoftAP SSID.
 | `OTA_LAST`/`OTA_RST`/`OTA_SEQ`/`OTA_CLIENT` | OTA bookkeeping fields |
 
 No `IR_*` strings are present, so this product variant has no infrared.
@@ -201,10 +204,11 @@ No `IR_*` strings are present, so this product variant has no infrared.
 In update mode the dongle raises a Wi-Fi SoftAP and serves a config site
 ("DexoPad Wi-Fi Setup") at `http://192.168.4.1` / `http://dexopad.local`
 with endpoints `/status`, `/save`, `/reset`, `/icon.svg` and a multipart
-`POST /update`. The image embeds a SoftAP name `DexoPad_Studio` and a
-hard-coded AP password string `dxp-ap-2026a-Qv7mNs4KpZr8Xw3TbHyLd6Fg`
-(same on every device of this type), plus hard-coded DNS servers
-`114.114.114.114`, `8.8.8.8`, `1.1.1.1`.
+`POST /update`. The SoftAP SSID is `DexoPad_Studio_<first 8 hex of the device
+id>` (confirmed by `WIFICFG`, e.g. `DexoPad_Studio_E7382C7E`); the image
+embeds the base name `DexoPad_Studio` and a hard-coded AP password string
+`dxp-ap-2026a-Qv7mNs4KpZr8Xw3TbHyLd6Fg` (same on every device of this type),
+plus hard-coded DNS servers `114.114.114.114`, `8.8.8.8`, `1.1.1.1`.
 
 ## Security note
 
