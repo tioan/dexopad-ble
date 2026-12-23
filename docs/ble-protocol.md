@@ -33,14 +33,14 @@ company id `0xFFFF`. The first 6 bytes of that manufacturer data, hex-encoded
 and upper-cased, are the raw chip id. The device id the app shows the user is
 `SHA-256(rawChipId_hex).hexdigest()[:16].upper()`.
 
-(Observed: raw chip id `84C7BB419C08` → shown id `E7382C7E50A78A10`.)
+(Observed: raw chip id `AABBCCDDEEFF` → shown id `1A2B3C4D5E6F7A8B`.)
 
 ### Session startup
 
 1. Connect, subscribe to notifications on the characteristic.
 2. Write `V:0001`. The reply starts with `V:0001:` followed by a
    comma-separated list, e.g.
-   `VERSION:0.1.0,CHIP_ID:84C7BB419C08,PRODUCT_GEN:v1,PRODUCT_TYPE:1`.
+   `VERSION:0.1.0,CHIP_ID:AABBCCDDEEFF,PRODUCT_GEN:v1,PRODUCT_TYPE:1`.
    A missing reply means the link is not usable; the app retries once.
 3. The dongle periodically sends `PING:<token>`; reply `PONG:<token>`.
    The app tears the link down if no PING arrives for 15 s.
@@ -190,7 +190,7 @@ Found as rodata tokens; semantics inferred from naming and not all verified:
 | `KRD,<n>` / `KRU,<n>` | key raw down/up, probably by HID usage code rather than by name |
 | `MCD,<n>` / `MCU,<n>` | mouse "click" down/up variant |
 | `AM,1` / `AM,0` | **verified**: enable/disable auto-move ("hardware anti-sleep"); the device echoes `AM,1` / `AM,0` over direct BLE |
-| `WIFICFG` (bare word) | **verified**: read-only query; reply `WIFICFG:OK,SSID:<softAP ssid>`, e.g. `WIFICFG:OK,SSID:DexoPad_Studio_E7382C7E`. The write form `WIFICFG:<...>` sets config and can answer `ERROR,INVALID_PARAMS`; the rodata also holds `STA:`, `RSSI:` and auth-mode tokens (`WPA2_WPA3_PSK`, `OWE`, `EAP`, ...) that likely appear when connected |
+| `WIFICFG` (bare word) | **verified**: read-only query; reply `WIFICFG:OK,SSID:<softAP ssid>`, e.g. `WIFICFG:OK,SSID:DexoPad_Studio_1A2B3C4D`. The write form `WIFICFG:<...>` sets config and can answer `ERROR,INVALID_PARAMS`; the rodata also holds `STA:`, `RSSI:` and auth-mode tokens (`WPA2_WPA3_PSK`, `OWE`, `EAP`, ...) that likely appear when connected |
 | `DS:` (reply `RESP:DS:`) | unknown |
 
 Verified on a device running firmware 0.1.0 on 2026-12-23: `AM,1`/`AM,0`
@@ -205,7 +205,7 @@ In update mode the dongle raises a Wi-Fi SoftAP and serves a config site
 ("DexoPad Wi-Fi Setup") at `http://192.168.4.1` / `http://dexopad.local`
 with endpoints `/status`, `/save`, `/reset`, `/icon.svg` and a multipart
 `POST /update`. The SoftAP SSID is `DexoPad_Studio_<first 8 hex of the device
-id>` (confirmed by `WIFICFG`, e.g. `DexoPad_Studio_E7382C7E`); the image
+id>` (confirmed by `WIFICFG`, e.g. `DexoPad_Studio_1A2B3C4D`); the image
 embeds the base name `DexoPad_Studio` and a hard-coded AP password string
 `dxp-ap-2026a-Qv7mNs4KpZr8Xw3TbHyLd6Fg` (same on every device of this type),
 plus hard-coded DNS servers `114.114.114.114`, `8.8.8.8`, `1.1.1.1`.
