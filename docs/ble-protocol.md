@@ -166,6 +166,46 @@ Observations (checked 2026-12-23):
   firmware only through presigned URLs minted by the API. The product site
   publishes no version history.
 
+## Firmware image analysis (0.1.1)
+
+The 0.1.1 image is not encrypted and parses cleanly with `esptool image-info`.
+
+- ESP32-S3 application image, 6 segments, checksum and validation hash valid.
+- Built with the Arduino core (`arduino-lib-builder`, core commit `dd8478c`)
+  on ESP-IDF `v5.5.2`, compiled 2026-01-16. BLE uses the NimBLE host.
+- Not a full flash dump, so it contains no SPIFFS/LittleFS partition; only
+  the app's `DROM` rodata yields readable strings.
+- The two current BLE UUIDs are embedded verbatim; the service advertises as
+  `DexoPad` / `BOOT_KBD`.
+- The relay client pins the ISRG Root X1 CA and refuses plain `ws://` in
+  production (`wss://dexopad-relay.fly.dev` only).
+
+### Commands present in firmware but unused by the desktop app
+
+Found as rodata tokens; semantics inferred from naming and not all verified:
+
+| Token | Likely meaning |
+|---|---|
+| `KCLR` | release/clear all held keys (the app does send this on the relay path) |
+| `KRD,<n>` / `KRU,<n>` | key raw down/up, probably by HID usage code rather than by name |
+| `MCD,<n>` / `MCU,<n>` | mouse "click" down/up variant |
+| `AM,1` / `AM,0` | enable/disable auto-move ("hardware anti-sleep" jiggle); reply `RESP:AM,1`/`RESP:AM,0` |
+| `WIFICFG` / `WIFICFG:` | richer Wi-Fi status/config than `WIFIGET`; status carries `STA:`, `RSSI:` and the auth mode (`WPA2_WPA3_PSK`, `OWE`, `EAP`, ...) |
+| `DS:` (reply `RESP:DS:`) | unknown |
+| `OTA_LAST`/`OTA_RST`/`OTA_SEQ`/`OTA_CLIENT` | OTA bookkeeping fields |
+
+No `IR_*` strings are present, so this product variant has no infrared.
+
+### Firmware-update / config mode (SoftAP)
+
+In update mode the dongle raises a Wi-Fi SoftAP and serves a config site
+("DexoPad Wi-Fi Setup") at `http://192.168.4.1` / `http://dexopad.local`
+with endpoints `/status`, `/save`, `/reset`, `/icon.svg` and a multipart
+`POST /update`. The image embeds a SoftAP name `DexoPad_Studio` and a
+hard-coded AP password string `dxp-ap-2026a-Qv7mNs4KpZr8Xw3TbHyLd6Fg`
+(same on every device of this type), plus hard-coded DNS servers
+`114.114.114.114`, `8.8.8.8`, `1.1.1.1`.
+
 ## Security note
 
 In the desktop app, connecting over BLE requires no pairing, PIN or key, and
