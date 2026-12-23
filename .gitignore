@@ -1,0 +1,10 @@
+# Vendor binaries are never committed (not redistributed here).
+firmware/*.bin
+*.bin
+*.dmg
+*.asar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
